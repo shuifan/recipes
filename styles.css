@@ -99,7 +99,7 @@ button {
 .masthead-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
   padding-top: 3px;
 }
@@ -108,14 +108,15 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 36px;
-  padding: 0 12px;
+  height: 34px;
+  padding: 0 10px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--green);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
   box-shadow: var(--shadow-sm);
   transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
 }
@@ -128,6 +129,12 @@ button {
   background: var(--green);
   border-color: var(--green);
   color: #FFFFFF;
+}
+
+.icon-btn.wakelock-btn.active {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green);
 }
 
 /* Sticky Search & Tabs */
@@ -674,7 +681,7 @@ mark.hl {
   background: #B9C2B9;
 }
 
-.header-chip.active .wakelock-dot {
+.wakelock-btn.active .wakelock-dot {
   background: #2E8B57;
   box-shadow: 0 0 0 3px rgba(46, 139, 87, 0.22);
 }

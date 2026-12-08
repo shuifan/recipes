@@ -5,6 +5,7 @@
   const STORAGE_KEYS = {
     plan: "kitchen_recipes_plan_v1",
     largeFont: "kitchen_recipes_large_font_v1",
+    wakeLockWanted: "kitchen_recipes_wakelock_v1",
     checkedSteps: "kitchen_recipes_steps_v1",
     checkedIngs: "kitchen_recipes_ings_v1",
   };
@@ -24,7 +25,9 @@
     randomPicks: [],
     checkedSteps: loadMap(STORAGE_KEYS.checkedSteps),
     checkedIngs: loadMap(STORAGE_KEYS.checkedIngs),
+    wakeLockWanted: localStorage.getItem(STORAGE_KEYS.wakeLockWanted) !== "0",
     wakeLock: null,
+    wakeLockPendingGesture: false,
     toastTimer: null,
   };
 
@@ -41,6 +44,7 @@
   const elBtnFont = document.getElementById("btn-font");
   const elFontLabel = document.getElementById("font-label");
   const elBtnRandom = document.getElementById("btn-random");
+  const elBtnWakeLockMain = document.getElementById("btn-wakelock-main");
 
   const elPlanBar = document.getElementById("plan-bar");
   const elPlanBarCount = document.getElementById("plan-bar-count");
@@ -50,7 +54,6 @@
   const elDetailOverlay = document.getElementById("detail-overlay");
   const elBtnDetailBack = document.getElementById("btn-detail-back");
   const elBtnWakeLock = document.getElementById("btn-wakelock");
-  const elWakeLockLabel = document.getElementById("wakelock-label");
   const elBtnDetailPlan = document.getElementById("btn-detail-plan");
   const elDetailPlanLabel = document.getElementById("detail-plan-label");
   const elDetailCategory = document.getElementById("detail-category");
@@ -406,7 +409,6 @@
     if (elPlanModal.hidden && elRandomModal.hidden) {
       document.body.classList.remove("modal-open");
     }
-    releaseWakeLock();
     if (!fromPopState && location.hash.startsWith("#recipe/")) {
       history.replaceState(null, "", location.pathname + location.search);
     }
@@ -454,43 +456,108 @@
     }
   }
 
-  // Wake Lock support
-  function initWakeLockUI() {
-    if ("wakeLock" in navigator) {
-      elBtnWakeLock.hidden = false;
-    }
+  // Wake Lock support (auto-enabled on open + auto-reacquired on visibility restore)
+  function renderWakeLockUI() {
+    const active = Boolean(state.wakeLock);
+    const wanted = state.wakeLockWanted;
+    const btns = [elBtnWakeLockMain, elBtnWakeLock].filter(Boolean);
+    btns.forEach((btn) => {
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", wanted ? "true" : "false");
+      const textEl = btn.querySelector(".wakelock-text");
+      if (textEl) {
+        if (btn === elBtnWakeLockMain) {
+          textEl.textContent = active ? "常亮中" : wanted ? "常亮" : "已关";
+        } else {
+          textEl.textContent = active ? "常亮中" : wanted ? "防息屏" : "防息屏关";
+        }
+      }
+    });
   }
 
-  async function toggleWakeLock() {
-    if (!("wakeLock" in navigator)) return;
+  async function requestWakeLock(silent = true) {
+    if (!("wakeLock" in navigator) || !state.wakeLockWanted) return false;
+    if (document.visibilityState !== "visible") return false;
     if (state.wakeLock) {
-      await releaseWakeLock();
-      showToast("已关闭防息屏");
-      return;
+      renderWakeLockUI();
+      return true;
     }
     try {
-      state.wakeLock = await navigator.wakeLock.request("screen");
-      elBtnWakeLock.classList.add("active");
-      elWakeLockLabel.textContent = "常亮中";
-      showToast("已开启厨房防息屏");
-      state.wakeLock.addEventListener("release", () => {
-        state.wakeLock = null;
-        elBtnWakeLock.classList.remove("active");
-        elWakeLockLabel.textContent = "防息屏";
+      const sentinel = await navigator.wakeLock.request("screen");
+      state.wakeLock = sentinel;
+      state.wakeLockPendingGesture = false;
+      sentinel.addEventListener("release", () => {
+        if (state.wakeLock === sentinel) {
+          state.wakeLock = null;
+          renderWakeLockUI();
+        }
       });
+      renderWakeLockUI();
+      return true;
     } catch {
-      showToast("当前浏览器暂不支持防息屏");
+      state.wakeLockPendingGesture = true;
+      renderWakeLockUI();
+      if (!silent) {
+        showToast("当前浏览器暂不支持自动防息屏");
+      }
+      return false;
     }
   }
 
   async function releaseWakeLock() {
     if (state.wakeLock) {
-      try {
-        await state.wakeLock.release();
-      } catch {}
+      const sentinel = state.wakeLock;
       state.wakeLock = null;
-      elBtnWakeLock.classList.remove("active");
-      elWakeLockLabel.textContent = "防息屏";
+      try {
+        await sentinel.release();
+      } catch {}
+    }
+    renderWakeLockUI();
+  }
+
+  function initWakeLockUI() {
+    if (!("wakeLock" in navigator)) return;
+    if (elBtnWakeLockMain) elBtnWakeLockMain.hidden = false;
+    if (elBtnWakeLock) elBtnWakeLock.hidden = false;
+    renderWakeLockUI();
+
+    if (state.wakeLockWanted) {
+      requestWakeLock(true);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && state.wakeLockWanted && !state.wakeLock) {
+        requestWakeLock(true);
+      }
+    });
+
+    const retryOnGesture = () => {
+      if (state.wakeLockWanted && !state.wakeLock && state.wakeLockPendingGesture) {
+        requestWakeLock(true);
+      }
+    };
+    window.addEventListener("pointerdown", retryOnGesture, { passive: true });
+    window.addEventListener("touchstart", retryOnGesture, { passive: true });
+  }
+
+  async function toggleWakeLock() {
+    if (!("wakeLock" in navigator)) return;
+    if (state.wakeLockWanted) {
+      state.wakeLockWanted = false;
+      try {
+        localStorage.setItem(STORAGE_KEYS.wakeLockWanted, "0");
+      } catch {}
+      await releaseWakeLock();
+      showToast("已关闭自动防息屏");
+      return;
+    }
+    state.wakeLockWanted = true;
+    try {
+      localStorage.setItem(STORAGE_KEYS.wakeLockWanted, "1");
+    } catch {}
+    const ok = await requestWakeLock(false);
+    if (ok) {
+      showToast("已开启厨房防息屏");
     }
   }
 
@@ -715,6 +782,7 @@
   });
 
   elBtnDetailBack.addEventListener("click", () => closeRecipe(false));
+  if (elBtnWakeLockMain) elBtnWakeLockMain.addEventListener("click", toggleWakeLock);
   elBtnWakeLock.addEventListener("click", toggleWakeLock);
   elBtnDetailPlan.addEventListener("click", () => {
     if (state.activeRecipeId) togglePlan(state.activeRecipeId);
