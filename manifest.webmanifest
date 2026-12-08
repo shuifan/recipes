@@ -1,0 +1,17 @@
+{
+  "name": "家常菜谱 · 全菜清单",
+  "short_name": "家常菜谱",
+  "description": "62 道精选家常菜谱，按一餐搭配分为 8 类，支持搜菜名与食材、勾选今日菜单。",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF7F0",
+  "theme_color": "#FAF7F0",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

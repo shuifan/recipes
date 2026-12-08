@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF7F0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="家常菜谱" />
+  <title>全菜清单 · 家常菜谱</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Masthead -->
+    <header class="masthead">
+      <div class="masthead-inner">
+        <div class="masthead-titles">
+          <h1 class="site-title">全菜清单</h1>
+          <p class="site-subtitle" id="site-subtitle">62 道菜 · 8 个分组</p>
+        </div>
+        <div class="masthead-actions">
+          <button type="button" class="icon-btn" id="btn-random" aria-label="随机配菜" title="随机配一餐">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+              <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"></circle>
+              <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"></circle>
+              <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"></circle>
+              <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"></circle>
+              <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"></circle>
+            </svg>
+            <span>配一餐</span>
+          </button>
+          <button type="button" class="icon-btn" id="btn-font" aria-label="切换字号" title="切换厨房大字模式">
+            <span id="font-label">大字</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sticky Search & Group Navigation -->
+    <section class="controls-bar" aria-label="搜索和分类筛选">
+      <div class="controls-inner">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7.5"></circle>
+            <path d="m20 20-3.8-3.8"></path>
+          </svg>
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="搜菜名或食材，如 豆腐、鸡翅、电饭煲"
+            autocomplete="off"
+            enterkeyhint="search"
+          />
+          <button type="button" id="search-clear" class="search-clear" aria-label="清空搜索" hidden>×</button>
+        </div>
+
+        <div class="quick-tags" id="quick-tags" aria-label="常用食材快搜"></div>
+
+        <nav class="group-tabs" id="group-tabs" aria-label="菜品分组"></nav>
+      </div>
+    </section>
+
+    <!-- Main Recipe List -->
+    <main class="main-content" id="main-content">
+      <div class="result-meta" id="result-meta" hidden></div>
+      <div id="recipe-sections" class="recipe-sections"></div>
+      <div id="empty-state" class="empty-state" hidden>
+        <p class="empty-title">没找到相关菜谱</p>
+        <p class="empty-desc">试试搜食材关键词，比如「豆腐」「虾」「鸡翅」或「电饭煲」</p>
+        <button type="button" class="pill-btn" id="btn-reset-filter">查看全部 62 道菜</button>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>小红书收藏家常菜谱整理 · 共 62 道 · 原帖链接已清理个人参数</p>
+    </footer>
+  </div>
+
+  <!-- Floating Meal Plan Bar -->
+  <div id="plan-bar" class="plan-bar" hidden>
+    <button type="button" class="plan-bar-btn" id="btn-open-plan">
+      <span class="plan-bar-badge" id="plan-bar-count">0</span>
+      <span class="plan-bar-text">今日菜单</span>
+      <span class="plan-bar-preview" id="plan-bar-preview"></span>
+      <span class="plan-bar-arrow" aria-hidden="true">查看 ›</span>
+    </button>
+  </div>
+
+  <!-- Full-screen Recipe Detail View -->
+  <div id="detail-overlay" class="detail-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="detail-sheet">
+      <header class="detail-header">
+        <div class="detail-header-inner">
+          <button type="button" class="back-btn" id="btn-detail-back">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6"></path>
+            </svg>
+            <span>全菜清单</span>
+          </button>
+          <div class="detail-header-actions">
+            <button type="button" class="header-chip" id="btn-wakelock" hidden>
+              <span class="wakelock-dot" aria-hidden="true"></span>
+              <span id="wakelock-label">防息屏</span>
+            </button>
+            <button type="button" class="header-chip header-chip-plan" id="btn-detail-plan">
+              <span id="detail-plan-label">+ 今日菜单</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <article class="detail-body" id="detail-body">
+        <div class="detail-meta-row">
+          <span class="detail-category-pill" id="detail-category"></span>
+          <span class="detail-source-tag" id="detail-source"></span>
+        </div>
+
+        <h2 class="detail-title" id="detail-title"></h2>
+        <p class="detail-variant" id="detail-variant" hidden></p>
+
+        <section class="detail-section">
+          <div class="section-label-row">
+            <h3 class="section-label">食材与用量</h3>
+            <span class="section-hint">点击食材可划掉已备项</span>
+          </div>
+          <div class="ingredients-card" id="detail-ingredients"></div>
+        </section>
+
+        <section class="detail-section">
+          <div class="section-label-row">
+            <h3 class="section-label">做法</h3>
+            <button type="button" class="text-btn" id="btn-reset-steps" hidden>重置步骤勾选</button>
+          </div>
+          <ol class="steps-list" id="detail-steps"></ol>
+        </section>
+
+        <section class="detail-section" id="detail-notes-section" hidden>
+          <div class="section-label-row">
+            <h3 class="section-label">注意事项</h3>
+          </div>
+          <ul class="notes-list" id="detail-notes"></ul>
+        </section>
+
+        <div class="detail-footer-bar">
+          <div id="detail-link-wrap"></div>
+          <div class="detail-pager">
+            <button type="button" class="pager-btn" id="btn-prev-recipe">← 上一道</button>
+            <button type="button" class="pager-btn" id="btn-next-recipe">下一道 →</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- Meal Plan Bottom Sheet -->
+  <div id="plan-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="plan-modal-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 id="plan-modal-title" class="sheet-title">今日菜单</h2>
+          <p class="sheet-subtitle" id="plan-modal-subtitle">已选 0 道菜</p>
+        </div>
+        <button type="button" class="close-circle" id="btn-close-plan" aria-label="关闭">×</button>
+      </div>
+
+      <div class="sheet-tabs" role="tablist">
+        <button type="button" class="sheet-tab active" data-tab="dishes" role="tab" aria-selected="true">已选菜品</button>
+        <button type="button" class="sheet-tab" data-tab="shopping" role="tab" aria-selected="false">备菜食材汇总</button>
+      </div>
+
+      <div class="sheet-body" id="plan-sheet-body"></div>
+
+      <div class="sheet-footer">
+        <button type="button" class="secondary-btn" id="btn-copy-plan">复制食材清单</button>
+        <button type="button" class="danger-text-btn" id="btn-clear-plan">清空菜单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Random Meal Picker Modal -->
+  <div id="random-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="random-modal-title">
+    <div class="bottom-sheet bottom-sheet-compact">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 id="random-modal-title" class="sheet-title">今天吃什么</h2>
+          <p class="sheet-subtitle">按一餐搭配随机挑一组菜</p>
+        </div>
+        <button type="button" class="close-circle" id="btn-close-random" aria-label="关闭">×</button>
+      </div>
+
+      <div class="combo-options" id="combo-options">
+        <button type="button" class="combo-chip active" data-combo="1m1v">1 荤 + 1 素</button>
+        <button type="button" class="combo-chip" data-combo="1m2v">1 荤 + 2 素</button>
+        <button type="button" class="combo-chip" data-combo="1m1v1s">1 荤 + 1 素 + 汤/主食</button>
+      </div>
+
+      <div class="random-results" id="random-results"></div>
+
+      <div class="sheet-footer">
+        <button type="button" class="secondary-btn" id="btn-reroll">换一组</button>
+        <button type="button" class="primary-btn" id="btn-add-random">加入今日菜单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./data/recipes.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
