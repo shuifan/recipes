@@ -18,7 +18,8 @@ def main() -> None:
     recipes = data["recipes"]
 
     assert len(groups) == 8, f"Expected 8 groups, got {len(groups)}"
-    assert len(recipes) == 62, f"Expected 62 recipes, got {len(recipes)}"
+    expected_total = sum(g["count"] for g in groups)
+    assert len(recipes) == expected_total, f"Expected {expected_total} recipes from group counts, got {len(recipes)}"
 
     group_by_id = {g["id"]: g for g in groups}
     counts = Counter()
@@ -55,7 +56,7 @@ def main() -> None:
         actual = counts[g["id"]]
         assert actual == g["count"], f"Group {g['name']} expected {g['count']}, got {actual}"
 
-    assert url_count == 61, f"Expected 61 cleaned XHS URLs, got {url_count}"
+    assert url_count == len(recipes) - 1, f"Expected {len(recipes) - 1} cleaned XHS URLs, got {url_count}"
 
     js_content = (
         "// Auto-generated from data/recipes.json by scripts/sync_data.py\n"

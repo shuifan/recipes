@@ -33,6 +33,7 @@
 
   // Elements
   const elSubtitle = document.getElementById("site-subtitle");
+  const elFooterText = document.getElementById("site-footer-text");
   const elSearch = document.getElementById("search-input");
   const elSearchClear = document.getElementById("search-clear");
   const elQuickTags = document.getElementById("quick-tags");
@@ -305,6 +306,9 @@
 
   function renderAll() {
     elSubtitle.textContent = `${DATA.recipes.length} 道菜 · ${DATA.groups.length} 个分组`;
+    if (elFooterText) {
+      elFooterText.textContent = `小红书收藏家常菜谱整理 · 共 ${DATA.recipes.length} 道 · 原帖链接已清理个人参数`;
+    }
     renderQuickTags();
     renderGroupTabs();
     renderRecipeList();
