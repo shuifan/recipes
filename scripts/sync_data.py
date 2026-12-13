@@ -51,12 +51,15 @@ def main() -> None:
             assert not parsed.query and not parsed.fragment, f"URL must be cleaned of query/fragment: {url}"
             assert parsed.path.startswith("/explore/"), f"Unexpected XHS path: {url}"
             url_count += 1
+        else:
+            assert r.get("source") == "用户提供", f"Missing URL on non-user recipe: {name}"
 
     for g in groups:
         actual = counts[g["id"]]
         assert actual == g["count"], f"Group {g['name']} expected {g['count']}, got {actual}"
 
-    assert url_count == len(recipes) - 1, f"Expected {len(recipes) - 1} cleaned XHS URLs, got {url_count}"
+    user_provided = sum(1 for r in recipes if r.get("source") == "用户提供" and r.get("url") is None)
+    assert url_count == len(recipes) - user_provided, f"Expected {len(recipes) - user_provided} cleaned XHS URLs, got {url_count}"
 
     js_content = (
         "// Auto-generated from data/recipes.json by scripts/sync_data.py\n"
