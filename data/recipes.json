@@ -3,7 +3,7 @@
   "subtitle": "小红书收藏整理 · 手机厨房版",
   "updatedAt": "2026-12-24",
   "groups": [
-    { "id": "veg", "name": "蔬菜菌菇", "count": 18 },
+    { "id": "veg", "name": "蔬菜菌菇", "count": 19 },
     { "id": "tofu-egg", "name": "豆腐鸡蛋", "count": 11 },
     { "id": "meat", "name": "肉类主菜", "count": 21 },
     { "id": "seafood", "name": "鱼虾海鲜", "count": 5 },
@@ -282,6 +282,21 @@
       ],
       "source": "原帖视频",
       "url": "https://www.xiaohongshu.com/explore/6b1bb0b2000000000901508a"
+    },
+    {
+      "id": "r70",
+      "group": "veg",
+      "category": "蔬菜菌菇",
+      "name": "孜然藕丁",
+      "ingredients": "莲藕（约 1 节，切丁）、青椒碎、红椒碎（小米辣）、蒜末、食用油、辣椒粉、孜然粉、盐少许、生抽少许、白芝麻少许（可选）",
+      "steps": [
+        "莲藕去皮切丁，青红椒切碎、大蒜切末备用。",
+        "锅中倒油烧热，下入藕丁，中火煎至表面微焦、保留内里脆嫩。",
+        "把煎好的藕丁拨到锅边，底油下入青红椒碎和蒜末炒出香味。",
+        "最后放入辣椒粉、孜然粉、少许盐和生抽翻炒均匀出锅，可撒少许白芝麻。"
+      ],
+      "source": "正文和图解",
+      "url": "https://www.xiaohongshu.com/explore/6b1b690c00000000140232b1"
     },
     {
       "id": "r18",
