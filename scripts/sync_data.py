@@ -47,9 +47,11 @@ def main() -> None:
         url = r.get("url")
         if url is not None:
             parsed = urlparse(url)
-            assert parsed.scheme == "https" and parsed.netloc == "www.xiaohongshu.com", f"Unexpected URL: {url}"
+            assert parsed.scheme == "https", f"Expected https URL: {url}"
             assert not parsed.query and not parsed.fragment, f"URL must be cleaned of query/fragment: {url}"
-            assert parsed.path.startswith("/explore/"), f"Unexpected XHS path: {url}"
+            is_xhs = parsed.netloc == "www.xiaohongshu.com" and parsed.path.startswith("/explore/")
+            is_bili = parsed.netloc == "www.bilibili.com" and parsed.path.startswith("/video/")
+            assert is_xhs or is_bili, f"Unexpected URL: {url}"
             url_count += 1
         else:
             assert r.get("source") == "用户提供", f"Missing URL on non-user recipe: {name}"
@@ -59,14 +61,14 @@ def main() -> None:
         assert actual == g["count"], f"Group {g['name']} expected {g['count']}, got {actual}"
 
     user_provided = sum(1 for r in recipes if r.get("source") == "用户提供" and r.get("url") is None)
-    assert url_count == len(recipes) - user_provided, f"Expected {len(recipes) - user_provided} cleaned XHS URLs, got {url_count}"
+    assert url_count == len(recipes) - user_provided, f"Expected {len(recipes) - user_provided} cleaned source URLs, got {url_count}"
 
     js_content = (
         "// Auto-generated from data/recipes.json by scripts/sync_data.py\n"
         f"window.RECIPE_DATA = {json.dumps(data, ensure_ascii=False, indent=2)};\n"
     )
     JS_PATH.write_text(js_content, encoding="utf-8")
-    print(f"OK: validated {len(recipes)} recipes across {len(groups)} groups ({url_count} cleaned XHS URLs) -> {JS_PATH.name}")
+    print(f"OK: validated {len(recipes)} recipes across {len(groups)} groups ({url_count} cleaned source URLs) -> {JS_PATH.name}")
 
 
 if __name__ == "__main__":

@@ -385,9 +385,12 @@
     }
 
     if (recipe.url) {
+      const linkLabel = recipe.url.includes("bilibili.com")
+        ? "查看 B 站原视频 ↗"
+        : "查看小红书原帖 ↗";
       elDetailLinkWrap.innerHTML = `
         <a class="xhs-link" href="${escapeHtml(recipe.url)}" target="_blank" rel="noopener noreferrer">
-          查看小红书原帖 ↗
+          ${linkLabel}
         </a>
       `;
     } else {
